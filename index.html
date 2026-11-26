@@ -1,0 +1,444 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AttackDLC — клиент для Minecraft</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#000;--fg:#f2f2f2;--mut:#9a9a9a;--g:#fff;--g2:#3a3a3a;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--fg);font:400 17px/1.6 Montserrat,"Segoe UI",Arial,sans-serif}
+#c{position:fixed;inset:0;width:100%;height:100%;z-index:0;display:block}
+body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;background:radial-gradient(ellipse at 70% 40%,rgba(255,255,255,.06),transparent 60%)}
+main{position:relative;z-index:1;}
+section{min-height:100vh;display:flex;flex-direction:column;justify-content:center;padding:8vh 6vw;max-width:1200px;margin:0 auto}
+.col{max-width:520px}
+h1{font-weight:800;font-size:clamp(3rem,11vw,8rem);line-height:.95;margin:0 0 24px;letter-spacing:-.03em}
+h1 span{color:#b66dff}
+h2{font-weight:800;font-size:clamp(1.9rem,4.5vw,3.2rem);line-height:1.1;margin:0 0 28px;letter-spacing:-.02em}
+p{color:var(--mut);margin:0 0 28px}
+.btn{display:inline-block;background:var(--g);color:#000;font-weight:800;padding:16px 34px;border-radius:4px;text-decoration:none;box-shadow:0 0 30px rgba(255,255,255,.18);transition:transform .2s,box-shadow .2s}
+.btn:hover{transform:translateY(-2px);box-shadow:0 0 50px rgba(255,255,255,.35)}
+.btn:focus-visible,a:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.mods{list-style:none;margin:0;padding:0}
+.mods li{padding:20px 0 20px 22px;border-left:2px solid var(--g2);margin-bottom:6px;background:linear-gradient(90deg,rgba(0,0,0,.85),rgba(0,0,0,0))}
+.mods li:hover{border-left-color:var(--g)}
+.mods b{display:block;font-weight:600;font-size:1.15rem;color:var(--fg)}
+.mods span{display:block;color:var(--mut);font-size:.95rem}
+.right{margin-left:auto}
+.center{text-align:center;align-items:center}
+.center .col{max-width:560px}
+footer{position:relative;z-index:1;;text-align:center;color:var(--mut);font-size:.85rem;padding:30px 6vw 40px}
+@media(max-width:700px){section{padding:6vh 7vw}.col,.right{max-width:100%}.mods li{background:rgba(0,0,0,.7)}}
+nav{position:fixed;top:0;left:0;right:0;z-index:3;display:flex;align-items:center;gap:28px;padding:calc(14px + env(safe-area-inset-top,0px)) 6vw 14px;background:linear-gradient(rgba(0,0,0,.9),rgba(0,0,0,0))}
+nav a{color:var(--mut);text-decoration:none;font-weight:600;font-size:.9rem}nav a:hover{color:var(--fg)}
+nav .logo{color:var(--fg);font-weight:800;font-size:1.1rem;margin-right:auto}nav .logo b{color:#b66dff}
+nav .cab{border:1px solid var(--g2);padding:8px 18px;border-radius:4px;color:var(--fg)}nav .cab:hover{border-color:var(--g)}
+.shots{max-width:1200px}
+.grid{display:grid;grid-template-columns:2fr 1fr;grid-template-rows:1fr 1fr;gap:16px;margin-top:8px}
+.shot{margin:0;border:1px dashed var(--g2);background:rgba(0,0,0,.85);border-radius:6px;display:flex;align-items:center;justify-content:center;text-align:center;color:var(--mut);font-size:.9rem;padding:16px;min-height:150px}
+.shot.big{grid-row:span 2;min-height:320px}
+.shot img{width:100%;height:100%;object-fit:cover;border-radius:4px}
+.ov{position:fixed;inset:0;z-index:2;background:var(--bg);overflow:auto;display:none;padding:calc(80px + env(safe-area-inset-top,0px)) 6vw 40px}
+body.sub main,body.sub footer,body.sub #c{display:none}
+body.pg-cab nav{display:none}
+body.pg-cab .ov{padding-top:calc(40px + env(safe-area-inset-top,0px))}
+.ov.on{display:block}
+.box{max-width:380px;margin:10vh auto 0}
+.box h2{font-size:2rem;margin-bottom:20px}
+input{width:100%;background:#0d0d0d;border:1px solid var(--g2);color:var(--fg);padding:14px;border-radius:4px;font:inherit;margin-bottom:12px}
+input:focus-visible{outline:2px solid var(--g);outline-offset:1px}
+button.btn{border:0;cursor:pointer;font:inherit;font-weight:800;width:100%}
+.lnk{background:none;border:0;color:var(--g);font:inherit;cursor:pointer;padding:0}
+.note{font-size:.8rem;color:var(--mut);margin-top:14px}
+.err{color:#d0d0d0;font-size:.85rem;min-height:1.3em;margin:0 0 8px}
+.dash{max-width:1000px;margin:0 auto;display:grid;grid-template-columns:210px 1fr;gap:32px}
+.side{display:flex;flex-direction:column;gap:4px}
+.side .logo{font-weight:800;font-size:1.2rem;margin-bottom:18px;color:var(--fg);text-decoration:none}.side .logo b{color:#b66dff}
+.tb{background:none;border:0;border-left:2px solid transparent;color:var(--mut);font:600 .95rem Montserrat,sans-serif;text-align:left;padding:10px 14px;cursor:pointer}
+.tb.on{color:var(--fg);border-left-color:var(--g);background:rgba(255,255,255,.06)}
+.pn{display:none}.pn.on{display:block}
+.pn h2{font-size:1.8rem;margin-bottom:20px}
+.row{display:flex;justify-content:space-between;gap:16px;padding:14px 0;border-bottom:1px solid #222}
+.row span:first-child{color:var(--mut)}
+.pn .btn{width:auto;display:inline-block}
+@media(max-width:700px){.grid{grid-template-columns:1fr;grid-template-rows:auto}.shot.big{grid-row:auto;min-height:200px}.dash{grid-template-columns:1fr;gap:16px}.side{flex-direction:row;flex-wrap:wrap}.side .logo{width:100%;margin-bottom:6px}nav{gap:14px}nav .hide{display:none}}
+@supports ((-webkit-background-clip:text) or (background-clip:text)){
+main .gt{--cb:var(--fg);color:transparent;-webkit-background-clip:text;background-clip:text;background-image:var(--g,none),linear-gradient(var(--cb),var(--cb))}
+main p.gt,main .mods span.gt,main .shot.gt{--cb:var(--mut)}
+}
+</style>
+</head>
+<body>
+<canvas id="c" aria-hidden="true"></canvas>
+<nav>
+  <a class="logo" href="#top">Attack<b>DLC</b></a>
+  <a href="#top">Главная</a>
+  <a class="hide" href="#modules">Модули</a>
+  <a class="cab" id="navcab" href="#login">Личный кабинет</a>
+</nav>
+<main>
+<section id="top">
+  <div class="col">
+    <h1>Attack<span>DLC</span></h1>
+    <p>Клиент для Minecraft: боевые модули, ESP и ClickGUI с настраиваемой темой.</p>
+    <a class="btn" href="#download">Скачать</a>
+  </div>
+</section>
+
+<section id="modules">
+  <div class="col right">
+    <h2>Модули для боя и рендера</h2>
+    <ul class="mods">
+      <li><b>Aura</b><span>Атака сущностей рядом с игроком.</span></li>
+      <li><b>Entity ESP</b><span>Подписи над сущностями: видно, кто и где.</span></li>
+      <li><b>Auto Crystal</b><span>Режимы RW (Grim), Polar и Custom, авто-обсидиан.</span></li>
+    </ul>
+  </div>
+</section>
+
+<section>
+  <div class="col">
+    <h2>ClickGUI под себя</h2>
+    <p>Категории слева, карточки модулей справа. Вкладки HUD и Configs, редактор темы: цвета меняются прямо в меню.</p>
+  </div>
+</section>
+
+<section id="download" class="center">
+  <div class="col">
+    <h2>Забери свой AttackDLC</h2>
+    <p>Меч воткнут, осталось скачать.</p>
+    <a class="btn" id="dl1" href="https://github.com/1kitikat1/Launch/releases/latest/download/AttackLauncherSetup.exe">Скачать клиент</a>
+  </div>
+</section>
+</main>
+<footer>© AttackDLC</footer>
+
+<div class="ov" id="ov-login">
+  <div class="box">
+    <h2 id="lt">Вход</h2>
+    <input id="ln" placeholder="Ник" autocomplete="username">
+    <input id="lp" type="password" placeholder="Пароль" autocomplete="current-password">
+    <p class="err" id="le"></p>
+    <button class="btn" id="lb">Войти</button>
+    <p class="note"><a class="lnk" id="lm" href="#register">Нет аккаунта? Регистрация</a> · <a class="lnk" href="#top">На главную</a></p>
+    <p class="note">Один аккаунт на сайт и лаунчер: те же ник и пароль.</p>
+  </div>
+</div>
+
+<div class="ov" id="ov-cab">
+  <div class="dash">
+    <div class="side">
+      <a class="logo" href="#top">Attack<b>DLC</b></a>
+      <button class="tb on" data-t="p1">Обзор</button>
+      <button class="tb" data-t="p2">Подписка</button>
+      <button class="tb" data-t="p3">Загрузки</button>
+      <button class="tb" data-t="p4">Настройки</button>
+      <a class="tb" href="#top" style="text-decoration:none">← На главную</a>
+    </div>
+    <div>
+      <div class="pn on" id="p1"><h2>Обзор</h2>
+        <div class="row"><span>Ник</span><span id="nick"></span></div>
+        <div class="row"><span>Роль</span><span id="role">—</span></div>
+        <div class="row"><span>Подписка</span><span id="sub-status">не активна</span></div>
+        <div class="row"><span>Версия клиента</span><span id="client-ver">—</span></div>
+        <div class="row"><span>Аккаунт</span><span class="err" id="acc-err" style="min-height:0"></span></div>
+        <button class="btn" id="refresh" style="margin-top:16px">Обновить</button>
+      </div>
+      <div class="pn" id="p2"><h2>Подписка</h2>
+        <input id="key" placeholder="Ключ активации">
+        <button class="btn" id="kb">Активировать</button>
+        <p class="note" id="km"></p>
+      </div>
+      <div class="pn" id="p3"><h2>Загрузки</h2>
+        <p>Актуальная сборка — прямо с релиза.</p>
+        <a class="btn" id="dl2" href="https://github.com/1kitikat1/Launch/releases/latest/download/AttackLauncherSetup.exe">Скачать клиент</a>
+        <p class="note" id="dl-note"></p>
+      </div>
+      <div class="pn" id="p4"><h2>Настройки</h2>
+        <input type="password" id="pw-old" placeholder="Текущий пароль" autocomplete="current-password">
+        <input type="password" id="pw-new" placeholder="Новый пароль" autocomplete="new-password">
+        <button class="btn" id="sv">Сменить пароль</button>
+        <p class="note" id="sm"></p>
+        <p style="margin-top:40px"><button class="lnk" id="lo">Выйти из аккаунта</button></p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function(){
+  if(typeof THREE==='undefined')return;
+  var $=function(s){return document.querySelector(s)},cv=$('#c'),main=$('main'),calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var r=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true});
+  r.setPixelRatio(Math.min(devicePixelRatio,1.5));
+  var sc=new THREE.Scene(),cam=new THREE.PerspectiveCamera(38,1,.1,50);cam.position.z=9.5;
+  sc.add(new THREE.AmbientLight(0x8a7a96,.9));
+  var key=new THREE.DirectionalLight(0xffffff,1.5);key.position.set(3,5,6);sc.add(key);
+  var rim=new THREE.PointLight(0xb46cff,6,22);rim.position.set(-3.5,1,-3);sc.add(rim);
+  var fill=new THREE.PointLight(0xffffff,1.6,20);fill.position.set(3,-2,4);sc.add(fill);
+
+  // незеритовый меч: текстура 16x16 из Minecraft, каждый пиксель вытянут в блок
+  var S=.19,PAL={'a': '4a2940', 'b': '492940', 'c': '857a85', 'd': '231011', 'e': '6f666f', 'f': '51444e', 'g': '231012', 'h': '5d565d', 'i': '312727', 'j': '4f3b3e', 'k': '2f2022', 'l': '603431', 'm': '734542', 'n': '3a393a', 'o': '150813'},ROWS=['.............aaa', '............bccd', '...........bcecd', '..........bcfcd.', '.........aefeg..', '........ahfhg...', '..bb...afijg....', '..bha.afijg.....', '...beajijg......', '...beeijg.......', '....ahfg........', '...klgjig.......', '..kmg.ggig......', 'abnd....gg......', 'aid.............', 'odd.............'],mats={},bx=new THREE.BoxGeometry(S,S,S),inner=new THREE.Group(),spin=new THREE.Group(),tilt=new THREE.Group();
+  ROWS.forEach(function(row,y){for(var x=0;x<16;x++){var c=row[x];if(c==='.')continue;
+    var m=mats[c]||(mats[c]=new THREE.MeshStandardMaterial({color:parseInt(PAL[c],16),emissive:parseInt(PAL[c],16),emissiveIntensity:.35,metalness:.35,roughness:.55}));
+    var o=new THREE.Mesh(bx,m);o.position.set((x-7.5)*S,(7.5-y)*S,0);inner.add(o)}});
+  inner.rotation.z=Math.PI/4;spin.add(inner);tilt.add(spin);sc.add(tilt);
+
+  var ring=new THREE.Mesh(new THREE.RingGeometry(.9,1,64),new THREE.MeshBasicMaterial({color:0xcfa8ff,transparent:true,opacity:0,side:THREE.DoubleSide}));
+  ring.rotation.x=-Math.PI/2;ring.position.y=-2.05;sc.add(ring);
+
+  var N=90,pp=new Float32Array(N*3),sv=[];
+  for(var i=0;i<N;i++){pp[i*3]=(Math.random()-.5)*9;pp[i*3+1]=(Math.random()-.5)*7;pp[i*3+2]=(Math.random()-.5)*4;sv.push(.15+Math.random()*.35)}
+  var pg=new THREE.BufferGeometry();pg.setAttribute('position',new THREE.BufferAttribute(pp,3));
+  sc.add(new THREE.Points(pg,new THREE.PointsMaterial({color:0xc58cff,size:.05,transparent:true,opacity:.7,blending:THREE.AdditiveBlending,depthWrite:false})));
+
+  // плавный градиент в тексте вдоль меча: радиальные пятна по оси клинка, каждому блоку текста свои координаты
+  var els=[].slice.call(main.querySelectorAll('h1,h2,p,.mods b,.mods span,.shot'));
+  els.forEach(function(el){el.classList.add('gt');el._g=''});
+  var v=new THREE.Vector3(),AX=[];for(var q=0;q<9;q++)AX.push((q/8*15-7.5)*S);
+  function grad(){
+    var W=innerWidth,H=innerHeight,R=.95*tilt.scale.x*H/6.54,P=[],rc=[],i;
+    inner.updateMatrixWorld(true);
+    for(i=0;i<AX.length;i++){v.set(AX[i],AX[i],0);inner.localToWorld(v);v.project(cam);P.push([(v.x*.5+.5)*W,(-v.y*.5+.5)*H])}
+    for(i=0;i<els.length;i++)rc.push(els[i].getBoundingClientRect());
+    for(i=0;i<els.length;i++){
+      var b=rc[i],L=[];
+      if(b.bottom>-R&&b.top<H+R)for(var j=0;j<P.length;j++){
+        var X=P[j][0],Y=P[j][1];
+        if(X+R<b.left||X-R>b.right||Y+R<b.top||Y-R>b.bottom)continue;
+        L.push('radial-gradient(circle '+R.toFixed(0)+'px at '+(X-b.left).toFixed(0)+'px '+(Y-b.top).toFixed(0)+'px,rgba(240,225,255,.55),rgba(184,140,255,.32) 45%,rgba(184,140,255,0))');
+      }
+      var g=L.length?L.join(','):'none';
+      if(g!==els[i]._g){els[i].style.setProperty('--g',g);els[i]._g=g}
+    }
+  }
+
+  var p=0,c1=0,c2=0,A=0,mx=0,my=0,last=performance.now();
+  function size(){var w=innerWidth,h=innerHeight;r.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
+  addEventListener('resize',size);size();
+  addEventListener('scroll',function(){var m=document.documentElement.scrollHeight-innerHeight;p=m>0?Math.min(1,Math.max(0,scrollY/m)):0},{passive:true});
+  addEventListener('pointermove',function(e){mx=e.clientX/innerWidth-.5;my=e.clientY/innerHeight-.5});
+
+  function loop(now){
+    requestAnimationFrame(loop);
+    if(document.body.classList.contains('sub')){last=now;return}
+    var dt=Math.min(.05,(now-last)/1000),t=now/1000;last=now;
+    // двойное сглаживание скролла: движение без рывков
+    c1+=(p-c1)*(1-Math.exp(-dt*5));c2+=(c1-c2)*(1-Math.exp(-dt*9));
+    var e=c2*c2*(3-2*c2),wide=cam.aspect>1;
+    // холостое вращение копится отдельно и замирает на скролле, поэтому меч не дёргается
+    if(!calm&&c2<.003){A+=dt*.5;if(A>Math.PI)A-=2*Math.PI}
+    var idle=calm?0:1-e;
+    spin.rotation.y=A*(1-e)-e*Math.PI*6;
+    tilt.rotation.z=1.0*(1-e)+Math.sin(t*.8)*.04*idle;
+    tilt.rotation.x=my*.15*idle;
+    tilt.position.x=(wide?2.4:0)*(1-e)+mx*.3*idle;
+    tilt.position.y=Math.sin(t*1.3)*.08*idle;
+    tilt.scale.setScalar(wide?1.05:.8);
+    ring.material.opacity=Math.pow(Math.max(0,(c2-.78)/.22),2)*.9;
+    ring.scale.setScalar(1+Math.sin(t*2)*.03);
+    rim.intensity=6+e*3;
+    if(!calm){var a=pg.attributes.position.array;for(var i=0;i<N;i++){a[i*3+1]+=sv[i]*dt;if(a[i*3+1]>3.6)a[i*3+1]=-3.6}pg.attributes.position.needsUpdate=true}
+    r.render(sc,cam);
+    grad();
+  }
+  requestAnimationFrame(loop);
+})();
+</script>
+<script>
+(function(){
+  var $=function(s){return document.querySelector(s)};
+  var FB={key:"AIzaSyA6Lz1LK3i9cjtfOxB1AJgrM-fWliFZCtY",db:"https://attack-dlc-default-rtdb.firebaseio.com/"};
+  var NICK=/^[A-Za-z0-9_]{3,16}$/;
+  var S=null,prof=null,reg=false;
+  try{S=JSON.parse(localStorage.getItem('adlc_session')||'null')}catch(e){}
+  if(S&&!S.uid)S=null;
+
+  function save(){try{S?localStorage.setItem('adlc_session',JSON.stringify(S)):localStorage.removeItem('adlc_session')}catch(e){}}
+  function email(n){return n.toLowerCase()+'@attack.local'}
+
+  async function call(url,opt){
+    var r;
+    try{r=await fetch(url,opt)}catch(e){var x=new Error('network');x.net=true;throw x}
+    var t=await r.text(),j=null;try{j=JSON.parse(t)}catch(e){}
+    if(!r.ok){
+      var m=j&&j.error?(j.error.message||String(j.error)):'';
+      var x=new Error(m);x.code=m;x.status=r.status;throw x;
+    }
+    return j;
+  }
+  function human(e){
+    if(!e)return 'Не удалось выполнить вход';
+    if(e.net)return 'Нет связи с сервером аккаунтов';
+    var c=e.code||e.message||'';
+    if(c.indexOf('EMAIL_EXISTS')>=0)return 'Ник уже занят — попробуй другой';
+    if(c.indexOf('INVALID_PASSWORD')>=0||c.indexOf('INVALID_LOGIN_CREDENTIALS')>=0||c.indexOf('INVALID_EMAIL')>=0||c.indexOf('EMAIL_NOT_FOUND')>=0)return 'Неверный ник или пароль';
+    if(c.indexOf('OPERATION_NOT_ALLOWED')>=0)return 'Вход пока недоступен';
+    if(c.indexOf('WEAK_PASSWORD')>=0)return 'Пароль слишком простой — минимум 6 символов';
+    if(c.indexOf('CREDENTIAL_TOO_OLD')>=0||c.indexOf('TOKEN_EXPIRED')>=0||c.indexOf('INVALID_REFRESH_TOKEN')>=0)return 'Сессия истекла — войди заново';
+    if(c.indexOf('Permission denied')>=0)return 'Нет доступа к данным аккаунта';
+    return 'Не удалось выполнить вход';
+  }
+
+  async function token(){
+    if(!S)return null;
+    if(S.expiresAt>Date.now()/1000+60)return S;
+    var body='grant_type=refresh_token&refresh_token='+encodeURIComponent(S.refreshToken||'');
+    var j=await call('https://securetoken.googleapis.com/v1/token?key='+FB.key,
+      {method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:body});
+    S.idToken=j.id_token;S.expiresAt=Date.now()/1000+Number(j.expires_in||3600)-120;save();return S;
+  }
+  async function auth(method,nick,pass){
+    var j=await call('https://identitytoolkit.googleapis.com/v1/'+method+'?key='+FB.key,
+      {method:'POST',headers:{'Content-Type':'application/json'},
+       body:JSON.stringify({email:email(nick),password:pass,returnSecureToken:true})});
+    S={uid:j.localId,nick:nick,idToken:j.idToken,refreshToken:j.refreshToken,
+       expiresAt:Date.now()/1000+Number(j.expiresIn||3600)-120};
+    save();
+  }
+  async function db(path,opt){
+    await token();
+    var o=Object.assign({method:'GET'},opt||{});
+    o.headers=Object.assign({'Content-Type':'application/json'},o.headers||{});
+    return call(FB.db+path+(path.indexOf('?')<0?'?':'&')+'auth='+encodeURIComponent(S.idToken),o);
+  }
+  async function loadProfile(){
+    if(!S)return null;
+    var p=await db('users/'+S.uid+'.json');
+    if(!p){p={createdAt:Date.now(),role:'free',username:S.nick,hwid:''};
+      await db('users/'+S.uid+'.json',{method:'PUT',body:JSON.stringify(p)});}
+    prof=p;return p;
+  }
+  async function subInfo(){
+    if(!prof||!prof.activatedKey)return null;
+    var k;try{k=await db('keys/'+encodeURIComponent(prof.activatedKey)+'.json')}catch(e){return null}
+    if(!k)return null;
+    if(!Number(k.days))return {forever:true};
+    var end=Number(k.activatedAt||0)+Number(k.days)*86400000;
+    return {end:end,active:end>Date.now()};
+  }
+  function roleText(r){
+    r=String(r||'').toLowerCase();
+    if(r==='owner')return 'Владелец';
+    if(r==='yt'||r==='youtuber')return 'YouTube';
+    return 'Базовая';
+  }
+  async function paint(){
+    if(!S)return;
+    try{
+      if(!prof)await loadProfile();
+      $('#nick').textContent=(prof&&prof.username)||S.nick;
+      $('#role').textContent=roleText(prof&&prof.role);
+      var s=$('#sub-status'),info=await subInfo();
+      if(!info){s.textContent='не активна';s.style.color='';}
+      else if(info.forever){s.textContent='активна · навсегда';s.style.color='#b66dff';}
+      else if(info.active){s.textContent='активна до '+new Date(info.end).toLocaleDateString('ru-RU');s.style.color='#b66dff';}
+      else {s.textContent='истекла '+new Date(info.end).toLocaleDateString('ru-RU');s.style.color='';}
+      $('#acc-err').textContent='';
+    }catch(e){$('#acc-err').textContent=human(e);}
+  }
+  function loadVer(){
+    fetch('https://raw.githubusercontent.com/1kitikat1/Launch/refs/heads/main/version.json',{cache:'no-store'})
+      .then(function(r){return r.json()}).then(function(j){
+        if(!j||!j.url)return;
+        if(j.version){$('#client-ver').textContent='v'+j.version;$('#dl-note').textContent='Текущая версия: v'+j.version+' · установщик';}
+      }).catch(function(){});
+  }
+
+  function route(){
+    var h=location.hash.slice(1),logged=!!S,
+        v=(h==='cabinet'&&!logged)?'login':h,
+        on=v==='login'||v==='register'||v==='cabinet';
+    reg=v==='register';
+    $('#lt').textContent=reg?'Регистрация':'Вход';$('#lb').textContent=reg?'Создать аккаунт':'Войти';
+    var l=$('#lm');l.textContent=reg?'Уже есть аккаунт? Вход':'Нет аккаунта? Регистрация';l.setAttribute('href',reg?'#login':'#register');
+    $('#ov-login').classList.toggle('on',v==='login'||v==='register');
+    $('#ov-cab').classList.toggle('on',v==='cabinet');
+    document.body.classList.toggle('sub',on);document.body.classList.toggle('pg-cab',v==='cabinet');
+    document.title=v==='cabinet'?'Личный кабинет — AttackDLC':v==='login'?'Вход — AttackDLC':v==='register'?'Регистрация — AttackDLC':'AttackDLC — клиент для Minecraft';
+    if(on)scrollTo(0,0);else if(h&&document.getElementById(h))document.getElementById(h).scrollIntoView();
+    var nick=logged?S.nick:'';
+    if(nick)$('#nick').textContent=nick;
+    var n=$('#navcab');n.textContent=nick||'Личный кабинет';n.setAttribute('href',logged?'#cabinet':'#login');
+    if(v==='cabinet')paint();
+  }
+  addEventListener('hashchange',route);route();
+
+  $('#lb').onclick=async function(){
+    var n=$('#ln').value.trim(),p=$('#lp').value,isReg=location.hash==='#register';
+    if(!NICK.test(n)){$('#le').textContent='Ник: 3–16 символов — латиница, цифры и «_»';return}
+    if(p.length<6){$('#le').textContent='Пароль: минимум 6 символов';return}
+    $('#lb').disabled=true;$('#le').textContent=isReg?'Создаём аккаунт...':'Входим...';
+    try{
+      await auth(isReg?'accounts:signUp':'accounts:signInWithPassword',n,p);
+      prof=null;$('#ln').value='';$('#lp').value='';$('#le').textContent='';
+      await loadProfile();
+      location.hash='cabinet';
+    }catch(e){$('#le').textContent=human(e)}
+    finally{$('#lb').disabled=false}
+  };
+
+  document.querySelectorAll('.tb').forEach(function(b){b.onclick=function(){
+    document.querySelectorAll('.tb').forEach(function(x){x.classList.toggle('on',x===b)});
+    document.querySelectorAll('.pn').forEach(function(x){x.classList.toggle('on',x.id===b.dataset.t)});
+    if(b.dataset.t==='p1')paint();
+  }});
+
+  $('#kb').onclick=async function(){
+    var key=$('#key').value.trim().toUpperCase(),km=$('#km');
+    if(!key){km.textContent='Введите ключ.';return}
+    km.style.color='';km.textContent='Активируем...';$('#kb').disabled=true;
+    try{
+      if(!S)throw {code:'auth'};
+      if(!prof)await loadProfile();
+      var k=await db('keys/'+encodeURIComponent(key)+'.json');
+      if(!k)throw {code:'notfound'};
+      if(k.owner&&k.owner!==S.uid)throw {code:'owned'};
+      if(!k.owner&&!(Number(k.days)>0)&&!(k.value||''))throw {code:'broken'};
+      if(!k.owner){
+        await db('keys/'+encodeURIComponent(key)+'.json',
+          {method:'PATCH',body:JSON.stringify({owner:S.uid,activatedAt:Date.now(),hwid:''})});
+      }
+      await db('users/'+S.uid+'.json',{method:'PATCH',body:JSON.stringify({activatedKey:key})});
+      prof.activatedKey=key;$('#key').value='';
+      km.style.color='#b66dff';km.textContent='Ключ активирован ✓';paint();
+    }catch(e){
+      km.style.color='';
+      km.textContent=e.code==='notfound'?'Ключ не найден':
+        e.code==='owned'?'Этот ключ уже активирован другим аккаунтом':
+        e.code==='broken'?'Ключ повреждён — обратись к владельцу':
+        e.code==='auth'?'Войди в аккаунт':human(e);
+    }finally{$('#kb').disabled=false}
+  };
+
+  $('#sv').onclick=async function(){
+    var o=$('#pw-old').value,n=$('#pw-new').value,sm=$('#sm');
+    if(!S){sm.textContent='Войди в аккаунт.';return}
+    if(o.length<6){sm.textContent='Введите текущий пароль.';return}
+    if(n.length<6){sm.textContent='Новый пароль: минимум 6 символов.';return}
+    $('#sv').disabled=true;sm.style.color='';sm.textContent='Меняем пароль...';
+    try{
+      await auth('accounts:signInWithPassword',S.nick,o);
+      var j=await call('https://identitytoolkit.googleapis.com/v1/accounts:update?key='+FB.key,
+        {method:'POST',headers:{'Content-Type':'application/json'},
+         body:JSON.stringify({idToken:S.idToken,password:n,returnSecureToken:true})});
+      S.idToken=j.idToken;S.refreshToken=j.refreshToken||S.refreshToken;
+      S.expiresAt=Date.now()/1000+Number(j.expiresIn||3600)-120;save();
+      $('#pw-old').value='';$('#pw-new').value='';
+      sm.style.color='#b66dff';sm.textContent='Пароль изменён ✓';
+    }catch(e){sm.style.color='';sm.textContent=human(e)}
+    finally{$('#sv').disabled=false}
+  };
+
+  $('#lo').onclick=function(){S=null;prof=null;save();location.hash='top';route()};
+  $('#refresh').onclick=paint;
+  loadVer();
+  if(S){token().then(loadProfile).then(paint).catch(function(){S=null;prof=null;save();route()})}
+})();
+</script>
+</body>
+</html>
